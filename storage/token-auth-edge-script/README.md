@@ -4,8 +4,8 @@ A standalone Edge Script that turns any path into a signed, expiring link to a p
 
 ```bash
 cp .env.example .env
-deno install
-deno task dev
+npm install
+npm run dev
 ```
 
 Set `TOKEN_KEY` to the pull zone's **URL Token Authentication Key** and `PULL_ZONE_URL` to its hostname, then open http://127.0.0.1:8080/invoices/inv-1042.pdf. The script redirects to a link on the pull zone that works for one hour.
@@ -16,7 +16,7 @@ Set `TOKEN_KEY` to the pull zone's **URL Token Authentication Key** and `PULL_ZO
 bunny scripts create signed-downloads --type standalone
 bunny scripts env set TOKEN_KEY your-token-key --secret
 bunny scripts env set PULL_ZONE_URL https://private-files.b-cdn.net
-deno task deploy
+npm run deploy
 ```
 
 ## How it works
@@ -25,7 +25,7 @@ deno task deploy
 
 The script signs every path it's asked for. Add your own session check where the comment in [`src/main.ts`](src/main.ts) marks the spot before you deploy.
 
-`deno task test` checks the signature against a known token, and `deno task check` type-checks, lints, and checks formatting.
+`npm test` checks the signature against a known token, and `npm run typecheck` type-checks the script.
 
 ## Docs
 

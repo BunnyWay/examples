@@ -1,7 +1,8 @@
 import { strictEqual } from "node:assert/strict";
+import { test } from "node:test";
 import { signUrl } from "./sign.ts";
 
-Deno.test("signs a path with the basic token formula", () => {
+test("signs a path with the basic token formula", () => {
   // Expected token computed independently from the documented formula.
   strictEqual(
     signUrl(
