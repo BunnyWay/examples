@@ -7,3 +7,4 @@ Small, runnable apps that show how to build with [bunny.net](https://bunny.net).
 - [Sites](sites): deploy a static build from 30 frameworks, from Astro and Next.js to Hugo and Blazor, to Bunny Storage with `bunny sites`
 - [Edge Scripting](scripting): run a Hono, Elysia, h3, itty-router, or Express API as a standalone Edge Script, or an MCP server that manages your Edge Scripts with your own API key
 - [Storage](storage): upload and manage files over the S3-compatible API with presigned URLs, Uppy multipart, or Bun's S3 client
+- [Magic Containers](mc/minicdn): build a small CDN from one app that runs nginx in many regions behind an anycast IP, with Bunny Database for shared state

@@ -1,0 +1,9 @@
+# env files
+.env
+.env.*
+
+# bunny CLI link
+.bunny/
+
+# misc
+.DS_Store

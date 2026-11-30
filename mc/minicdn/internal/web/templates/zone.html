@@ -1,0 +1,83 @@
+{{define "content"}}
+{{with .Notice}}<p class="notice" role="status">{{.}}</p>{{end}}
+
+<p class="crumb"><a href="/zones">zones</a> /</p>
+<div class="page-head">
+  <h1 class="mono">{{.Zone.Name}}</h1>
+  <div class="head-actions">
+    <a class="btn" href="/zones/{{.Zone.ID}}/edit">Edit settings</a>
+    <form method="post" action="/zones/{{.Zone.ID}}/enabled">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      {{if .Zone.Enabled}}
+      <input type="hidden" name="enabled" value="false">
+      <button class="btn">Disable</button>
+      {{else}}
+      <input type="hidden" name="enabled" value="true">
+      <button class="btn">Enable</button>
+      {{end}}
+    </form>
+  </div>
+</div>
+
+<dl class="facts">
+  <div><dt>status</dt><dd>{{if .Zone.Enabled}}<span class="status s-ok">enabled</span>{{else}}<span class="status s-off">disabled</span> <span class="muted">not served by the edges</span>{{end}}</dd></div>
+  <div><dt>origin</dt><dd><span class="mono">{{.Zone.OriginURL}}</span>{{with .Zone.OriginHost}} <span class="muted">with Host:</span> <span class="mono">{{.}}</span>{{end}}</dd></div>
+  <div><dt>caching</dt><dd>{{if .Zone.CacheEnabled}}on, default TTL <span class="mono">{{ttl .Zone.CacheTTLSeconds}}</span>{{if .Zone.OverrideOriginTTL}}, overrides origin headers{{end}}{{if .Zone.IgnoreQueryString}}, ignores query strings{{end}}{{if .Zone.ServeStale}}, serves stale{{end}}{{else}}off <span class="muted">every request goes to the origin</span>{{end}}</dd></div>
+  <div><dt>delivery</dt><dd>compression {{if .Zone.Compression}}on{{else}}off{{end}}, {{if .Zone.ForceHTTPS}}HTTP redirects to HTTPS{{else}}HTTP and HTTPS both served{{end}}{{with .Zone.ResponseHeaders}}, {{len .}} custom header{{if gt (len .) 1}}s{{end}}{{end}}</dd></div>
+  <div><dt>cache version</dt><dd class="mono" title="Part of every cache key. Purging the whole zone increments it.">{{.Zone.CacheVersion}}</dd></div>
+</dl>
+
+<section id="traffic">
+  <h2>traffic, last 24 hours</h2>
+  {{template "totals" .Traffic}}
+  {{template "chart" .Traffic}}
+</section>
+
+<section id="hostnames">
+  <h2>hostnames</h2>
+  <div data-live="/live/zones/{{.Zone.ID}}/hostnames">{{template "hostnames" .Hostnames}}</div>
+  {{if .AnycastIP}}
+  <p class="prose">Point an <span class="mono">A</span> record for each hostname at <span class="mono">{{.AnycastIP}}</span>, the anycast address of the edge network. To test a hostname before changing DNS:</p>
+  {{$h := index .Zone.Hostnames 0}}
+  <div class="command">
+    <pre id="test-command">curl -sI --resolve {{$h}}:80:{{.AnycastIP}} http://{{$h}}/</pre>
+    <button type="button" class="btn btn-small" data-copy="test-command" hidden>Copy</button>
+  </div>
+  {{else}}
+  <p class="prose">Point an <span class="mono">A</span> record for each hostname at the anycast address of the edge network. Set <span class="mono">EDGE_ANYCAST_IP</span> on the control plane to show the address and a test command here.</p>
+  {{end}}
+</section>
+
+<section id="propagation">
+  <h2>config propagation</h2>
+  <div data-live="/live/zones/{{.Zone.ID}}/propagation">{{template "propagation" .Health}}</div>
+</section>
+
+<section id="purge">
+  <h2>purge cache</h2>
+  <form method="post" action="/zones/{{.Zone.ID}}/purge" class="form purge-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <fieldset class="choices">
+      <legend class="visually-hidden">What to purge</legend>
+      <label><input type="radio" name="kind" value="url"{{if or (eq .PurgeForm.Kind "url") (eq .PurgeForm.Kind "")}} checked{{end}}> one URL</label>
+      <label><input type="radio" name="kind" value="prefix"{{if eq .PurgeForm.Kind "prefix"}} checked{{end}}> everything under a prefix</label>
+      <label><input type="radio" name="kind" value="all"{{if eq .PurgeForm.Kind "all"}} checked{{end}}> the whole zone</label>
+    </fieldset>
+    <div class="field">
+      <label for="pattern">Path or URL</label>
+      <div class="input-row">
+        <input id="pattern" name="pattern" class="mono" value="{{.PurgeForm.Pattern}}" placeholder="/img/logo.png" spellcheck="false" autocomplete="off" aria-describedby="pattern-help">
+        <button class="btn btn-primary">Purge</button>
+      </div>
+      {{with .PurgeForm.Error}}<p class="field-error">{{.}}</p>{{end}}
+      <p class="help" id="pattern-help">A path with its query string, such as <span class="mono">/api?page=2</span>, or a full URL on one of this zone's hostnames. A prefix like <span class="mono">/img/</span> matches every path that starts with it. Not needed for the whole zone.</p>
+    </div>
+  </form>
+  <div data-live="/live/zones/{{.Zone.ID}}/purges">{{template "purges" .Purges}}</div>
+</section>
+
+<section class="danger-zone">
+  <h2>delete</h2>
+  <p class="prose">Deleting removes the zone, its certificates, purge log and traffic statistics. <a class="danger-link" href="/zones/{{.Zone.ID}}/delete">Delete this zone…</a></p>
+</section>
+{{end}}
