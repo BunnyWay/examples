@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@bunny.net/edgescript-sdk": "^0.13.0",
-    "hono": "^4.13.13"
+    "hono": "^4.13.23"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
