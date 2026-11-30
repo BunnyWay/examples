@@ -50,7 +50,7 @@ With [token authentication](https://docs.bunny.net/stream/token-authentication) 
 
 ## Webhooks
 
-Each folder is a standalone [Edge Script](https://docs.bunny.net/scripting) that handles [Bunny Stream webhooks](https://docs.bunny.net/stream/webhooks). They all verify the webhook signature with the library's read-only API key, then act on one or more video statuses. Live stream statuses (14 to 31) arrive on the same URL with `IsLiveStreamWebhook: true`, and these scripts ignore them. Each one deploys with `npm run deploy` after `bunny scripts create`, and its README lists the env vars it needs.
+Each folder is a standalone [Edge Script](https://docs.bunny.net/scripting) that handles [Bunny Stream webhooks](https://docs.bunny.net/stream/webhooks). They verify the signature with the library's read-only API key and ignore live stream events (`IsLiveStreamWebhook: true`). Each README lists its env vars and deploy steps.
 
 | Example | What it does |
 | --- | --- |

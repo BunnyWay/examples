@@ -2,12 +2,12 @@
 
 A [Bunny Stream webhook](https://docs.bunny.net/stream/webhooks) handler running as a standalone Edge Script.
 
-Chapters come with a `title`, `start` and `end` in seconds, and moments with a `label` and `timestamp`. Your watch page gets a chapter list and a set of links that jump to the good parts.
+Saves the chapters (`title`, `start`, `end` in seconds) and moments (`label`, `timestamp`) Stream generates, so your watch page can show a chapter list and link to timestamps.
 
 Handles status 12 and 13. Every other status gets a `200` and is ignored.
 
 > [!WARNING]
-> This example is for demo purposes. The `TODO` comments mark where your database, email provider or model goes.
+> This example is for demo purposes. Replace the `TODO` in [`src/main.ts`](src/main.ts) with your own database write.
 
 ## Environment
 

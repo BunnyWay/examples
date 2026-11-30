@@ -2,12 +2,12 @@
 
 A [Bunny Stream webhook](https://docs.bunny.net/stream/webhooks) handler running as a standalone Edge Script.
 
-Stores each video's `thumbnailUrl` and `thumbnailBlurhash`, so your video grid can paint a blurred placeholder before any image has loaded.
+Stores each video's `thumbnailUrl` and `thumbnailBlurhash` so your video grid can show a blurred placeholder while images load.
 
 Handles status 3. Every other status gets a `200` and is ignored.
 
 > [!WARNING]
-> This example is for demo purposes. The `TODO` comments mark where your database, email provider or model goes.
+> This example is for demo purposes. Replace the `TODO` in [`src/main.ts`](src/main.ts) with your own database write.
 
 ## Environment
 

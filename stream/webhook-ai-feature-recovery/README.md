@@ -2,12 +2,14 @@
 
 A [Bunny Stream webhook](https://docs.bunny.net/stream/webhooks) handler running as a standalone Edge Script.
 
-Status 11 means automatic captions failed. Status 33 means a smart feature failed, and its `Reason` names which one: `Title`, `Description`, `Chapters` or `Moments`. This script tells Slack what's missing so the watch page doesn't quietly ship without it. After a status 11, call [Transcribe](https://docs.bunny.net/api-reference/stream/manage-videos/transcribe-video) again; it needs **Keep Original Files** switched on, and `force=true` only when an auto caption track already exists. After a status 33, call Trigger Smart Actions (`POST /library/{id}/videos/{guid}/smart`) with the feature that failed, which reuses the captions you already have.
+Alerts Slack when automatic captions (status 11) or a smart feature (status 33) fail. For status 33, `Reason` names the feature: `Title`, `Description`, `Chapters` or `Moments`.
+
+To retry status 11, call [Transcribe](https://docs.bunny.net/api-reference/stream/manage-videos/transcribe-video) again. It needs **Keep Original Files** on, and `force=true` only if an auto caption track already exists. To retry status 33, call `POST /library/{id}/videos/{guid}/smart` with the failed feature. It reuses the existing captions.
 
 Handles status 11 and 33. Every other status gets a `200` and is ignored.
 
 > [!WARNING]
-> This example is for demo purposes. The `TODO` comments mark where your database, email provider or model goes.
+> This example is for demo purposes. Replace the `TODO` in [`src/main.ts`](src/main.ts) with your own database write.
 
 ## Environment
 

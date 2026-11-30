@@ -2,12 +2,12 @@
 
 A [Bunny Stream webhook](https://docs.bunny.net/stream/webhooks) handler running as a standalone Edge Script.
 
-Deletes videos that break your rules before they take up storage. This one rejects anything over 20 minutes or under 480p.
+Deletes videos that break your rules as soon as encoding starts. This one rejects anything over 20 minutes or under 480p.
 
 Handles status 2. Every other status gets a `200` and is ignored.
 
 > [!WARNING]
-> This example is for demo purposes. The `TODO` comments mark where your database, email provider or model goes.
+> This example is for demo purposes. Replace the `TODO` in [`src/main.ts`](src/main.ts) with your own uploader notification.
 
 ## Environment
 

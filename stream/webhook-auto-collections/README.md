@@ -2,12 +2,11 @@
 
 A [Bunny Stream webhook](https://docs.bunny.net/stream/webhooks) handler running as a standalone Edge Script.
 
-Moves each video into a collection named after its auto-detected `category`, creating the collection when it's missing. No database needed. `category` is only filled when content tagging is on for the library (`bunny stream libraries update <library> --content-tagging`). Without it every video stays `untagged` permanently and is skipped. Collection names aren't unique, so two videos finishing at the same time with a new category can each create the collection.
+Moves each video into a collection named after its `category`, creating the collection if needed. `category` is only set when content tagging is on (`bunny stream libraries update <library> --content-tagging`). Otherwise every video stays `untagged` and is skipped.
+
+Collection names aren't unique, so two videos with a new category finishing at the same time can both create it.
 
 Handles status 3. Every other status gets a `200` and is ignored.
-
-> [!WARNING]
-> This example is for demo purposes. The `TODO` comments mark where your database, email provider or model goes.
 
 ## Environment
 

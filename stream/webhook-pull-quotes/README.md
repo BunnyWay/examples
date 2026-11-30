@@ -2,14 +2,14 @@
 
 A [Bunny Stream webhook](https://docs.bunny.net/stream/webhooks) handler running as a standalone Edge Script.
 
-Keeps each caption line's start time, asks your own model for the most quotable lines, and turns each one into a post that links to that point in the video. The same timestamped transcript works for summaries, newsletter takeaways or viewer FAQs.
+Reads the English caption track with timestamps, asks your model for the most quotable lines, and turns each into a post linking to that point in the video.
 
-The script picks the English track from Get Video's `captions`. Auto-generated tracks are stored as `captions/{language}-auto.vtt` and listed as `en-auto`, so don't hard-code `en.vtt`. Status 9 fires once per language (the transcription and each translation), so keep a per-video "done" flag and only pull quotes once.
+Auto-generated tracks are stored as `captions/{language}-auto.vtt` and listed as `en-auto`, so read the track from Get Video's `captions` instead of hard-coding `en.vtt`. Status 9 fires once per language, so keep a per-video flag and only run once.
 
 Handles status 9. Every other status gets a `200` and is ignored.
 
 > [!WARNING]
-> This example is for demo purposes. The `TODO` comments mark where your database, email provider or model goes.
+> This example is for demo purposes. Replace the `TODO`s in [`src/main.ts`](src/main.ts) with your own database, model and scheduler.
 
 ## Environment
 

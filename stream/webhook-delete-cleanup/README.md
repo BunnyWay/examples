@@ -2,12 +2,12 @@
 
 A [Bunny Stream webhook](https://docs.bunny.net/stream/webhooks) handler running as a standalone Edge Script.
 
-Status 32 fires once for every deleted video, including each video inside a deleted collection. The video is already gone when the event arrives, so the script works from the GUID alone. It purges the cached watch page from the CDN, which needs your account API key.
+Status 32 fires for every deleted video, including each video in a deleted collection. The video is already gone, so the script works from the GUID alone. It purges the cached watch page from the CDN, which needs your account API key.
 
 Handles status 32. Every other status gets a `200` and is ignored.
 
 > [!WARNING]
-> This example is for demo purposes. The `TODO` comments mark where your database, email provider or model goes.
+> This example is for demo purposes. Replace the `TODO` in [`src/main.ts`](src/main.ts) with your own database and search index cleanup.
 
 ## Environment
 

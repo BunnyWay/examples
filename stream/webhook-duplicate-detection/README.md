@@ -2,12 +2,12 @@
 
 A [Bunny Stream webhook](https://docs.bunny.net/stream/webhooks) handler running as a standalone Edge Script.
 
-Someone uploaded the same file twice and you're paying to store both. `originalHash` catches it. Status 3 can repeat after a re-encode or repackage, and for live stream recordings, so key on `VideoGuid` and upsert. A video matching its own saved hash is not a duplicate.
+Flags uploads whose `originalHash` matches a video you already have. Status 3 can repeat after a re-encode, a repackage, or a live stream recording, so upsert by `VideoGuid`. A video matching its own saved hash isn't a duplicate.
 
 Handles status 3. Every other status gets a `200` and is ignored.
 
 > [!WARNING]
-> This example is for demo purposes. The `TODO` comments mark where your database, email provider or model goes.
+> This example is for demo purposes. Replace the `TODO` in [`src/main.ts`](src/main.ts) with your own database lookup.
 
 ## Environment
 

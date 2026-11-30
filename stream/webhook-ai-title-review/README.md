@@ -2,12 +2,12 @@
 
 A [Bunny Stream webhook](https://docs.bunny.net/stream/webhooks) handler running as a standalone Edge Script.
 
-Status 10 means Bunny Stream has written a `title` or `description`. This script sends the new copy to Slack so a person reads it before your site shows it. With both title and description generation on, status 10 fires once for each, so the reviewer gets two messages and the first still shows the old description.
+Status 10 means Stream has generated a `title` or `description`. This script sends it to Slack so someone can review it before your site shows it. With both enabled, status 10 fires once for each, so the first message still shows the old description.
 
 Handles status 10. Every other status gets a `200` and is ignored.
 
 > [!WARNING]
-> This example is for demo purposes. The `TODO` comments mark where your database, email provider or model goes.
+> This example is for demo purposes. Replace the `TODO` in [`src/main.ts`](src/main.ts) with your own CMS or database write.
 
 ## Environment
 

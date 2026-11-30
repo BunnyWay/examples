@@ -2,12 +2,12 @@
 
 A [Bunny Stream webhook](https://docs.bunny.net/stream/webhooks) handler running as a standalone Edge Script.
 
-Sends vertical videos under a minute to a shorts feed and everything else to your main feed. Get Video's `width` and `height` are the stored, unrotated dimensions, and `rotation` can be 90, -90, 270 or -270. Phone videos commonly report -90, so the script swaps width and height when `Math.abs(rotation) % 180 === 90`.
+Sends vertical videos under a minute to a shorts feed and everything else to your main feed. `width` and `height` are the stored dimensions before rotation. Phone videos often report a `rotation` of -90, so the script swaps them when `Math.abs(rotation) % 180 === 90`.
 
 Handles status 3. Every other status gets a `200` and is ignored.
 
 > [!WARNING]
-> This example is for demo purposes. The `TODO` comments mark where your database, email provider or model goes.
+> This example is for demo purposes. Replace the `TODO` in [`src/main.ts`](src/main.ts) with your own database write.
 
 ## Environment
 

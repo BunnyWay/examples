@@ -2,20 +2,20 @@
 
 A [Bunny Stream webhook](https://docs.bunny.net/stream/webhooks) handler running as a standalone Edge Script.
 
-With pre-signed uploads the file goes from the browser straight to Bunny Stream, so your backend never sees it. Statuses 6, 7 and 8 tell you what happened once it arrived:
+With pre-signed uploads the file goes from the browser straight to Stream, so your backend never sees it. These statuses report what happened after it arrived:
 
 | Status | Meaning |
 | --- | --- |
-| 6 | The server has received the whole TUS upload |
+| 6 | The full TUS upload was received |
 | 7 | The file is in storage |
-| 8 | Copying the file to storage failed |
+| 8 | Copying the file to storage failed, so it needs uploading again |
 
-Detect browser-side failures in your TUS client. Status 8 means our side failed and the file needs to be sent again.
+Failures before the upload completes show up in your TUS client, not here.
 
 Handles status 6, 7 and 8. Every other status gets a `200` and is ignored.
 
 > [!WARNING]
-> This example is for demo purposes. The `TODO` comments mark where your database, email provider or model goes.
+> This example is for demo purposes. Replace the `TODO` in [`src/main.ts`](src/main.ts) with your own database write.
 
 ## Environment
 

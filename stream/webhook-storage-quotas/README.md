@@ -2,12 +2,12 @@
 
 A [Bunny Stream webhook](https://docs.bunny.net/stream/webhooks) handler running as a standalone Edge Script.
 
-`storageSize` is the video's footprint in bytes across every resolution and thumbnail. It includes the original only when **Keep Original Files** is on, and captions generated after status 3 aren't counted yet. Store it per video and sum per user, and you have the number a plan limit needs. Status 3 can repeat after a re-encode or repackage, and for live stream recordings, so key on `VideoGuid` and upsert. Set the video's size rather than adding to a running total, or a repeat double-counts.
+Stores each video's `storageSize` so you can sum it per user for plan limits. It covers every resolution and thumbnail, plus the original when **Keep Original Files** is on. Captions generated after status 3 aren't included. Status 3 can repeat after a re-encode, a repackage, or a live stream recording, so upsert by `VideoGuid`. Set the size rather than adding to a total, or repeats double-count.
 
 Handles status 3. Every other status gets a `200` and is ignored.
 
 > [!WARNING]
-> This example is for demo purposes. The `TODO` comments mark where your database, email provider or model goes.
+> This example is for demo purposes. Replace the `TODO` in [`src/main.ts`](src/main.ts) with your own database write.
 
 ## Environment
 

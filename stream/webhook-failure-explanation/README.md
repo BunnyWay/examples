@@ -2,12 +2,12 @@
 
 A [Bunny Stream webhook](https://docs.bunny.net/stream/webhooks) handler running as a standalone Edge Script.
 
-"Encoding failed" is the "something went wrong" of video. Get Video's `transcodingMessages` say what actually broke, so pass them on. Failed URL fetches and some upload failures have no error-level message, so the script falls back to a generic one.
+Looks up the video's `transcodingMessages` and tells the uploader why encoding failed. Failed URL fetches and some upload failures have no error-level message, so the script falls back to a generic one.
 
 Handles status 5. Every other status gets a `200` and is ignored.
 
 > [!WARNING]
-> This example is for demo purposes. The `TODO` comments mark where your database, email provider or model goes.
+> This example is for demo purposes. Replace the `TODO` in [`src/main.ts`](src/main.ts) with your own email provider.
 
 ## Environment
 

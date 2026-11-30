@@ -2,12 +2,12 @@
 
 A [Bunny Stream webhook](https://docs.bunny.net/stream/webhooks) handler running as a standalone Edge Script.
 
-Posts to Slack when a video finishes encoding. For Discord, send `content` where Slack expects `text`. Status 3 can repeat after a re-encode or repackage, and for live stream recordings, so key on `VideoGuid` and upsert. Keep an "announced" flag per video so it only posts once.
+Posts to Slack when a video finishes encoding. For Discord, send `content` instead of `text`. Status 3 can repeat after a re-encode, a repackage, or a live stream recording, so upsert by `VideoGuid`. Keep an "announced" flag per video so it only posts once.
 
 Handles status 3. Every other status gets a `200` and is ignored.
 
 > [!WARNING]
-> This example is for demo purposes. The `TODO` comments mark where your database, email provider or model goes.
+> This example is for demo purposes. Replace the `TODO`s in [`src/main.ts`](src/main.ts) with your own database and email provider.
 
 ## Environment
 
