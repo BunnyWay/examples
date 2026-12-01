@@ -1,0 +1,83 @@
+{{define "content"}}
+<p class="crumb"><a href="/zones">zones</a> / {{if .ZoneID}}<a class="mono" href="/zones/{{.ZoneID}}">{{.Form.Name}}</a> / edit{{else}}new{{end}}</p>
+<h1>{{if .ZoneID}}Edit zone{{else}}New zone{{end}}</h1>
+
+{{if .Form.Errors}}<p class="error-summary" role="alert">Nothing was saved. Fix the fields marked below and submit again.</p>{{end}}
+
+<form method="post" action="{{if .ZoneID}}/zones/{{.ZoneID}}{{else}}/zones{{end}}" class="form" novalidate>
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+
+  <fieldset>
+    <legend>zone</legend>
+    <div class="field{{if index .Form.Errors "name"}} invalid{{end}}">
+      <label for="name">Name</label>
+      <input id="name" name="name" class="mono" value="{{.Form.Name}}" spellcheck="false" autocomplete="off" aria-describedby="name-help">
+      {{template "errors" index .Form.Errors "name"}}
+      <p class="help" id="name-help">Lowercase letters, digits and dashes. Only used to identify the zone here and in logs.</p>
+    </div>
+    <div class="field{{if index .Form.Errors "hostnames"}} invalid{{end}}">
+      <label for="hostnames">Hostnames</label>
+      <textarea id="hostnames" name="hostnames" class="mono" rows="3" spellcheck="false" aria-describedby="hostnames-help">{{.Form.Hostnames}}</textarea>
+      {{template "errors" index .Form.Errors "hostnames"}}
+      <p class="help" id="hostnames-help">One per line. Requests for these names are served by this zone; a hostname can belong to only one zone.</p>
+    </div>
+    <div class="field{{if index .Form.Errors "origin_url"}} invalid{{end}}">
+      <label for="origin_url">Origin URL</label>
+      <input id="origin_url" name="origin_url" class="mono" value="{{.Form.OriginURL}}" placeholder="https://origin.example.com" spellcheck="false" autocomplete="off" aria-describedby="origin_url-help">
+      {{template "errors" index .Form.Errors "origin_url"}}
+      <p class="help" id="origin_url-help">Where edges fetch content on a cache miss: <span class="mono">scheme://host[:port]</span>, without a path.</p>
+    </div>
+    <div class="field{{if index .Form.Errors "origin_host"}} invalid{{end}}">
+      <label for="origin_host">Origin host header <span class="optional">optional</span></label>
+      <input id="origin_host" name="origin_host" class="mono" value="{{.Form.OriginHost}}" spellcheck="false" autocomplete="off" aria-describedby="origin_host-help">
+      {{template "errors" index .Form.Errors "origin_host"}}
+      <p class="help" id="origin_host-help">The Host header sent to the origin. Leave empty to use the host of the origin URL.</p>
+    </div>
+    {{template "checkbox" check "enabled" "Enabled" .Form.Enabled "A disabled zone is removed from the edges, which stop answering for its hostnames."}}
+  </fieldset>
+
+  <fieldset>
+    <legend>caching</legend>
+    {{template "checkbox" check "cache_enabled" "Cache responses" .Form.CacheEnabled "Keep copies of responses at the edge. When off, every request goes to the origin."}}
+    <div class="field short{{if index .Form.Errors "cache_ttl_seconds"}} invalid{{end}}">
+      <label for="ttl">Default TTL</label>
+      <input id="ttl" name="ttl" class="mono" value="{{.Form.TTL}}" spellcheck="false" autocomplete="off" aria-describedby="ttl-help">
+      {{template "errors" index .Form.Errors "cache_ttl_seconds"}}
+      <p class="help" id="ttl-help">How long to keep a response when the origin sends no caching headers. Seconds, or a number with s, m, h or d: <span class="mono">3600</span>, <span class="mono">1h</span>, <span class="mono">7d</span>.</p>
+    </div>
+    {{template "checkbox" check "override_origin_ttl" "Override origin cache headers" .Form.OverrideOriginTTL "Use the default TTL even when the origin sends its own Cache-Control or Expires."}}
+    {{template "checkbox" check "ignore_query_string" "Ignore query string" .Form.IgnoreQueryString "Cache /page?a=1 and /page?a=2 as one object. Good for static files, wrong for APIs."}}
+    {{template "checkbox" check "serve_stale" "Serve stale content" .Form.ServeStale "If the origin is down or slow, keep serving the expired copy."}}
+  </fieldset>
+
+  <fieldset>
+    <legend>delivery</legend>
+    {{template "checkbox" check "compression" "Compress responses" .Form.Compression "Gzip text responses for clients that accept it, if the origin did not already."}}
+    {{template "checkbox" check "force_https" "Redirect HTTP to HTTPS" .Form.ForceHTTPS "Answer plain HTTP requests with a redirect to the HTTPS URL."}}
+    <div class="field{{if index .Form.Errors "response_headers"}} invalid{{end}}">
+      <span class="label" id="headers-label">Response headers <span class="optional">optional</span></span>
+      <div class="header-rows" data-header-rows>
+        {{range headerRows .Form.Headers}}
+        <div class="header-row">
+          <input name="header_name" class="mono" value="{{.Name}}" placeholder="Name" aria-label="Header name" spellcheck="false" autocomplete="off">
+          <input name="header_value" class="mono" value="{{.Value}}" placeholder="Value" aria-label="Header value" spellcheck="false" autocomplete="off">
+        </div>
+        {{end}}
+      </div>
+      <button type="button" class="link-button" data-add-header hidden>Add another header</button>
+      {{template "errors" index .Form.Errors "response_headers"}}
+      <p class="help">Added to every response of this zone, e.g. <span class="mono">Strict-Transport-Security</span>. Empty rows are ignored.</p>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>tls</legend>
+    {{template "checkbox" check "auto_tls" "Automatic certificates" .Form.AutoTLS "Get a Let's Encrypt certificate for each hostname and renew it. Needs DNS to point at the edges first."}}
+  </fieldset>
+
+  <div class="form-actions">
+    <button class="btn btn-primary">{{if .ZoneID}}Save changes{{else}}Create zone{{end}}</button>
+    <a href="{{if .ZoneID}}/zones/{{.ZoneID}}{{else}}/zones{{end}}">Cancel</a>
+  </div>
+</form>
+{{end}}

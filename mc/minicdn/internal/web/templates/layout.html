@@ -1,0 +1,35 @@
+{{define "page" -}}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · minicdn</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/live.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/">minicdn</a>
+    <nav aria-label="Main">
+      <a href="/"{{if eq .Nav "overview"}} aria-current="page"{{end}}>overview</a>
+      <a href="/zones"{{if eq .Nav "zones"}} aria-current="page"{{end}}>zones</a>
+      <a href="/nodes"{{if eq .Nav "nodes"}} aria-current="page"{{end}}>nodes</a>
+    </nav>
+    <div class="topbar-end">
+      <span class="version" title="Edge configuration version. It goes up with every change to zones, hostnames or certificates.">config v{{.ConfigVersion}}</span>
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <button class="link-button">log out</button>
+      </form>
+    </div>
+  </div>
+</header>
+<main>
+{{template "content" .}}
+</main>
+</body>
+</html>
+{{- end}}

@@ -1,0 +1,11 @@
+# Keep the build context small; images only need Go sources.
+.git
+.claude
+**/*.md
+**/node_modules
+**/tmp
+
+# Local secrets never go into an image.
+.env
+.env.*
+.bunny

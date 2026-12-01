@@ -1,0 +1,20 @@
+{{define "content"}}
+<section>
+  <h2>last 24 hours, all zones</h2>
+  {{template "totals" .Traffic}}
+  {{template "chart" .Traffic}}
+</section>
+
+<section>
+  <h2>edge nodes</h2>
+  <div data-live="/live/health">{{template "health" .Health}}</div>
+</section>
+
+<section>
+  <div class="section-head">
+    <h2>zones</h2>
+    {{if .Zones}}<a href="/zones/new">new zone</a>{{end}}
+  </div>
+  {{template "zone-table" .Zones}}
+</section>
+{{end}}

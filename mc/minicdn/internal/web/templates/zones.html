@@ -1,0 +1,8 @@
+{{define "content"}}
+{{with .Notice}}<p class="notice" role="status">{{.}}</p>{{end}}
+<div class="page-head">
+  <h1>Zones</h1>
+  <a class="btn btn-primary" href="/zones/new">New zone</a>
+</div>
+{{template "zone-table" .Zones}}
+{{end}}

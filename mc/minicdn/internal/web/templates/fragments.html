@@ -1,0 +1,247 @@
+{{/* Blocks shared between pages, and the fragments the live-update script
+     re-fetches. A fragment is rendered by the same template on first load
+     and on every refresh. */}}
+
+{{define "totals"}}
+<dl class="totals">
+  <div><dt>requests</dt><dd title="{{exactCount .Totals.Requests}} requests">{{humanCount .Totals.Requests}}</dd></div>
+  <div><dt>cache hit ratio</dt><dd title="{{exactCount .Totals.Hits}} of {{exactCount .Totals.Requests}} served from cache">{{ratio .Totals.Hits .Totals.Requests}}</dd></div>
+  <div><dt>served</dt><dd title="{{exactCount .Totals.Bytes}} bytes">{{humanBytes .Totals.Bytes}}</dd></div>
+  <div><dt>4xx</dt><dd title="{{exactCount .Totals.S4xx}} client errors">{{humanCount .Totals.S4xx}}</dd></div>
+  <div><dt>5xx</dt><dd title="{{exactCount .Totals.S5xx}} server errors"{{if .Totals.S5xx}} class="bad-text"{{end}}>{{humanCount .Totals.S5xx}}</dd></div>
+</dl>
+{{end}}
+
+{{define "chart"}}
+{{if .Totals.Requests}}
+<figure class="chart-figure">
+  {{.Chart}}
+  <figcaption><span class="key key-hit"></span>from cache <span class="key key-miss"></span>from origin <span class="muted">· requests per {{dur .Step}}, times in UTC</span></figcaption>
+</figure>
+{{else}}
+<p class="empty">No traffic in the last 24h.</p>
+{{end}}
+{{end}}
+
+{{define "zone-table"}}
+{{if not .}}
+<p class="empty">No zones yet. A zone maps one or more hostnames to an origin. <a href="/zones/new">Create a zone</a>.</p>
+{{else}}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>zone</th>
+      <th>hostnames</th>
+      <th>origin</th>
+      <th>tls</th>
+      <th class="num">requests 24h</th>
+      <th class="num">hit ratio</th>
+      <th class="num">served</th>
+    </tr>
+  </thead>
+  <tbody>
+  {{range .}}
+    <tr{{if not .Enabled}} class="disabled-row"{{end}}>
+      <td><a class="mono" href="/zones/{{.ID}}">{{.Name}}</a>{{if not .Enabled}} <span class="muted">disabled</span>{{end}}</td>
+      <td class="mono">{{index .Hostnames 0}}{{if gt (len .Hostnames) 1}} <span class="muted" title="{{range .Hostnames}}{{.}}&#10;{{end}}">+{{rest .Hostnames}}</span>{{end}}</td>
+      <td class="mono muted">{{.OriginURL}}</td>
+      <td>{{if not .AutoTLS}}<span class="muted">off</span>{{else}}<span class="mono">{{.TLSIssued}}/{{len .Hostnames}}</span>{{end}}</td>
+      <td class="num" title="{{exactCount .Traffic.Requests}}">{{humanCount .Traffic.Requests}}</td>
+      <td class="num">{{ratio .Traffic.Hits .Traffic.Requests}}</td>
+      <td class="num" title="{{exactCount .Traffic.Bytes}} bytes">{{humanBytes .Traffic.Bytes}}</td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{end}}
+{{end}}
+
+{{/* Overview: one line of node health. */}}
+{{define "health"}}
+{{if not .Nodes}}
+<p class="empty">No edge node has reported in yet. Each edge registers itself with its first heartbeat.</p>
+{{else}}
+{{template "regions" .}}
+<p class="health-line">
+  <span class="status s-ok">{{.OK}} ok</span>
+  <span class="status {{if .Stale}}s-warn{{else}}s-off{{end}}">{{.Stale}} stale</span>
+  <span class="status {{if .Offline}}s-bad{{else}}s-off{{end}}">{{.Offline}} offline</span>
+  <span class="muted">·</span>
+  {{template "applied" .}}
+  <a href="/nodes">all nodes</a>
+</p>
+{{end}}
+{{end}}
+
+{{define "applied" -}}
+<span>{{if .Live}}config <span class="mono">v{{.ConfigVersion}}</span> applied on <span class="mono">{{.Applied}}</span> of <span class="mono">{{.Live}}</span> live nodes{{if gt .LiveRegions 1}} in <span class="mono">{{.LiveRegions}}</span> regions{{end}}{{else}}<span class="muted">no live nodes</span>{{end}}</span>
+{{- end}}
+
+{{/* One status per region that has reported in, e.g. "DE ● 1/1". */}}
+{{define "regions" -}}
+<p class="health-line region-strip" title="Regions reporting in: a region appears with the first heartbeat of one of its instances. The deployed region list is in the deploy config, which the app cannot see.">
+  {{range .Regions}}<span class="status s-{{.Tone}}"><span class="mono">{{or .Region "?"}}</span> <span class="mono">{{.Live}}/{{.Total}}</span>{{if ne .State "online"}} {{.State}}{{end}}</span>
+  {{end}}
+</p>
+{{- end}}
+
+{{/* Zone page: has the current config reached every edge? */}}
+{{define "propagation"}}
+{{if eq .Live 0}}
+<p class="empty">No live edge nodes. Changes are saved and will be applied when an edge comes online.</p>
+{{else}}
+<p><span class="status {{if eq .Applied .Live}}s-ok{{else}}s-warn{{end}}">{{template "applied" .}}</span>{{if .Offline}} <span class="muted">({{.Offline}} offline, not counted)</span>{{end}}</p>
+{{if .Laggards}}
+<ul class="plain-list">
+  {{range .Laggards}}
+  <li><span class="mono">{{.ID}}</span> <span class="muted">{{.Region}}</span> is on <span class="mono">v{{.ConfigVersion}}</span>, last seen <span title="{{absTime .LastSeen}}">{{ago .LastSeen}}</span>{{if .Error}} <span class="bad-text">{{.Error}}</span>{{end}}</li>
+  {{end}}
+</ul>
+{{end}}
+{{end}}
+{{end}}
+
+{{/* Nodes page. */}}
+{{define "nodes"}}
+{{if not .Nodes}}
+<p class="empty">No edge nodes yet. A node appears here with its first heartbeat; deploy the edge app to add one.</p>
+{{else}}
+{{template "regions" .}}
+<p class="muted note">Regions reporting in: a region shows up with the first heartbeat of one of its instances and drops off a day after the last. The app cannot see which regions the deploy config lists.</p>
+<p class="health-line">
+  <span class="status s-ok">{{.OK}} ok</span>
+  <span class="status {{if .Stale}}s-warn{{else}}s-off{{end}}">{{.Stale}} stale</span>
+  <span class="status {{if .Offline}}s-bad{{else}}s-off{{end}}">{{.Offline}} offline</span>
+  <span class="muted">·</span>
+  {{template "applied" .}}
+</p>
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>region</th>
+      <th>zone</th>
+      <th>node</th>
+      <th>status</th>
+      <th>last seen</th>
+      <th class="num">config</th>
+      <th class="num">last purge</th>
+      <th class="num">cache</th>
+      <th>pod IP</th>
+      <th>host IP</th>
+    </tr>
+  </thead>
+  <tbody>
+  {{range .Nodes}}
+    <tr{{if .Error}} class="has-error"{{end}}>
+      <td class="mono">{{.Region}}</td>
+      <td class="mono">{{or .Zone "–"}}</td>
+      <td class="mono">{{.ID}}
+        {{- if or .PublicEndpoints .NginxVersion (and .PodID (ne .PodID .ID))}}{{$sep := ""}}<div class="muted node-meta">
+          {{- if and .PodID (ne .PodID .ID)}}pod {{.PodID}}{{$sep = " · "}}{{end}}
+          {{- if .PublicEndpoints}}{{$sep}}<span class="endpoints" title="public endpoints">{{commaBreaks .PublicEndpoints}}</span>{{$sep = " · "}}{{end}}
+          {{- if .NginxVersion}}{{$sep}}{{.NginxVersion}}{{end -}}
+        </div>{{end}}</td>
+      <td><span class="status s-{{.Tone}}">{{.State}}</span></td>
+      <td class="nowrap" title="{{absTime .LastSeen}}">{{ago .LastSeen}}</td>
+      <td class="num">v{{.ConfigVersion}}{{if .Behind}} <span class="warn-text" title="{{.Behind}} versions behind v{{$.ConfigVersion}}">−{{.Behind}}</span>{{end}}</td>
+      <td class="num">{{if .LastPurgeID}}#{{.LastPurgeID}}{{else}}<span class="muted">–</span>{{end}}</td>
+      <td class="num" title="{{exactCount .CacheBytes}} bytes">{{humanBytes .CacheBytes}}</td>
+      <td class="mono">{{or .PodIP "–"}}</td>
+      <td class="mono">{{or .HostIP "–"}}</td>
+    </tr>
+    {{- if .Error}}
+    <tr class="node-error"><td colspan="10"><span class="visually-hidden">last error: </span>{{.Error}}</td></tr>
+    {{- end}}
+  {{end}}
+  </tbody>
+</table>
+</div>
+<p class="hint">A node is stale after 30s without a heartbeat and offline after 2 minutes. Offline nodes are not counted for propagation. Nodes not seen for a day are removed.</p>
+{{end}}
+{{end}}
+
+{{/* Zone page: hostnames with DNS and certificate state. */}}
+{{define "hostnames"}}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>hostname</th><th>dns</th><th>certificate</th><th class="actions"><span class="visually-hidden">actions</span></th></tr>
+  </thead>
+  <tbody>
+  {{range .Hosts}}
+    <tr>
+      <td class="mono">{{.Hostname}}</td>
+      <td class="mono nowrap">{{if $.AnycastIP}}A {{$.AnycastIP}}{{else}}<span class="muted">–</span>{{end}}</td>
+      <td class="wrap">{{template "tls-state" .}}</td>
+      <td class="actions">
+        {{if .CanRetry}}
+        <form method="post" action="/zones/{{$.ZoneID}}/tls/retry">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <input type="hidden" name="hostname" value="{{.Hostname}}">
+          <button class="btn btn-small">Retry now</button>
+        </form>
+        {{end}}
+      </td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{if and .AutoTLS (not .ACMEEnabled)}}<p class="hint">Certificates are not being issued: ACME is turned off on this control plane (ACME_ENABLED=false).</p>{{end}}
+{{end}}
+
+{{define "tls-state"}}
+{{if eq .State "off"}}<span class="status s-off">off</span> <span class="muted">automatic TLS is disabled for this zone</span>
+{{else if eq .State "none"}}<span class="status s-off">not requested yet</span> <span class="muted">checked every minute</span>
+{{else if eq .State "issued"}}<span class="status s-ok">issued</span> <span class="muted">valid until</span> <span class="mono" title="{{absTime .Cert.NotAfter}}">{{date .Cert.NotAfter}}</span>
+{{else if eq .State "waiting"}}<span class="status s-off">waiting</span> <span class="muted">{{.Cert.LastError}} Checked again <span title="{{absTime .Cert.NextAttemptAt}}">{{in .Cert.NextAttemptAt}}</span>.</span>
+{{else if eq .State "pending"}}<span class="status s-warn">pending</span> <span class="muted">ordering from the CA</span>
+{{else}}<span class="status s-bad">failed</span> <span class="muted">attempt {{.Cert.Attempts}}, next retry <span title="{{absTime .Cert.NextAttemptAt}}">{{in .Cert.NextAttemptAt}}</span></span>
+<div class="error-text">{{.Cert.LastError}}</div>
+{{end}}
+{{if .Renewing}}<div class="muted">Still serving the current certificate, valid until <span class="mono">{{date .Cert.NotAfter}}</span>.</div>{{end}}
+{{end}}
+
+{{/* Zone page: recent purges and how far they have spread. */}}
+{{define "purges"}}
+{{if not .Purges}}
+<p class="empty">No purges yet.</p>
+{{else}}
+<div class="table-wrap"{{if .Pending}} data-pending{{end}}>
+<table>
+  <thead>
+    <tr><th class="num">id</th><th>purged</th><th>requested</th><th>applied</th></tr>
+  </thead>
+  <tbody>
+  {{range .Purges}}
+    <tr>
+      <td class="num">#{{.ID}}</td>
+      <td class="wrap">{{if eq .Kind "all"}}whole zone{{else}}<span class="mono">{{.Pattern}}</span>{{if eq .Kind "prefix"}}<span class="muted mono">*</span>{{end}}{{end}}</td>
+      <td class="nowrap" title="{{absTime .CreatedAt}}">{{ago .CreatedAt}}</td>
+      <td class="nowrap">
+        {{if eq .Total 0}}<span class="status s-off">no live nodes</span>
+        {{else if .Complete}}<span class="status s-ok"><span class="mono">{{.Done}}/{{.Total}}</span> nodes</span>{{if .Took}} <span class="muted">within {{dur .Took}}</span>{{end}}
+        {{else}}<span class="status s-warn"><span class="mono">{{.Done}}/{{.Total}}</span> nodes</span>
+        {{end}}
+      </td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{end}}
+{{end}}
+
+{{/* Form pieces. */}}
+{{define "errors"}}{{range .}}<p class="field-error">{{.}}</p>{{end}}{{end}}
+
+{{define "checkbox"}}
+<div class="check">
+  <input type="checkbox" id="{{.Name}}" name="{{.Name}}" value="on"{{if .Checked}} checked{{end}} aria-describedby="{{.Name}}-help">
+  <label for="{{.Name}}">{{.Label}}</label>
+  <p class="help" id="{{.Name}}-help">{{.Help}}</p>
+</div>
+{{end}}

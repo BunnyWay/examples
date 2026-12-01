@@ -1,0 +1,22 @@
+{{define "content"}}
+<p class="crumb"><a href="/zones">zones</a> / <a class="mono" href="/zones/{{.Zone.ID}}">{{.Zone.Name}}</a> / delete</p>
+<h1>Delete zone <span class="mono">{{.Zone.Name}}</span></h1>
+<div class="prose">
+  <p>This removes the zone and everything that belongs to it: {{if eq (len .Zone.Hostnames) 1}}its hostname and certificate{{else}}{{len .Zone.Hostnames}} hostnames and their certificates{{end}}, the purge log and all traffic statistics. Edges stop serving
+  {{range $i, $h := .Zone.Hostnames}}{{if $i}}, {{end}}<span class="mono">{{$h}}</span>{{end}}
+  within a few seconds. This cannot be undone.</p>
+  <p>To take the zone offline temporarily, disable it instead.</p>
+</div>
+<form method="post" action="/zones/{{.Zone.ID}}/delete" class="form narrow">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <div class="field">
+    <label for="confirm">Type <span class="mono">{{.Zone.Name}}</span> to confirm</label>
+    <input id="confirm" name="confirm" class="mono" autocomplete="off" spellcheck="false" required>
+    {{with .Error}}<p class="field-error">{{.}}</p>{{end}}
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-danger-solid">Delete zone</button>
+    <a href="/zones/{{.Zone.ID}}">Cancel</a>
+  </div>
+</form>
+{{end}}
