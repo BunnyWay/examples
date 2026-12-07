@@ -33,8 +33,11 @@ export class UploadedVideo {
       response = await fetch(`/api/videos/${this.#videoId}`);
       body = await response.json();
     } catch {
-      // A dropped connection or a non-JSON error page.
-      if (this.#active) this.#show(element("p", { class: "error" }, "Could not reach the server to check the video"));
+      // A dropped connection or a non-JSON error page. Keep trying until it comes back.
+      if (this.#active) {
+        this.#show(element("p", { class: "error" }, "Lost the connection to the server. Retrying…"));
+        this.#timer = setTimeout(() => this.#poll(), 5000);
+      }
       return;
     }
     if (!this.#active) return;

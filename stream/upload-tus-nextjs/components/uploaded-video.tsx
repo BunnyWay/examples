@@ -21,8 +21,11 @@ export function UploadedVideo({ videoId, title }: { videoId: string; title: stri
         response = await fetch(`/api/videos/${videoId}`);
         body = await response.json();
       } catch {
-        // A dropped connection or a non-JSON error page.
-        if (active) setError("Could not reach the server to check the video");
+        // A dropped connection or a non-JSON error page. Keep trying until it comes back.
+        if (active) {
+          setError("Lost the connection to the server. Retrying…");
+          timer = setTimeout(poll, 5000);
+        }
         return;
       }
       if (!active) return;
@@ -31,6 +34,7 @@ export function UploadedVideo({ videoId, title }: { videoId: string; title: stri
         return;
       }
 
+      setError(null);
       setVideo(body);
       if (body.status !== VideoStatusCode.Finished && !hasFailed(body.status)) {
         timer = setTimeout(poll, 3000);

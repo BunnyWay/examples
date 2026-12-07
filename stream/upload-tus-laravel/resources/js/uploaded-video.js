@@ -37,8 +37,11 @@ export function mountUploadedVideo(root, { videoId, title }) {
       response = await fetch(`/api/videos/${videoId}`);
       body = await response.json();
     } catch {
-      // A dropped connection or a non-JSON error page.
-      if (active) show(element("p", { className: "error" }, "Could not reach the server to check the video"));
+      // A dropped connection or a non-JSON error page. Keep trying until it comes back.
+      if (active) {
+        show(element("p", { className: "error" }, "Lost the connection to the server. Retrying…"));
+        timer = setTimeout(poll, 5000);
+      }
       return;
     }
     if (!active) return;

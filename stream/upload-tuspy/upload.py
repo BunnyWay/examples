@@ -61,7 +61,8 @@ def create_video(title: str) -> str:
 def video_status(video_id: str) -> int | None:
     try:
         return stream("GET", f"/{video_id}")["status"]
-    except requests.HTTPError:
+    except requests.RequestException:
+        # An error response or a dropped connection. The caller polls again.
         return None
 
 
