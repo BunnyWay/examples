@@ -149,9 +149,12 @@ def wait_for_encoding(video_id: str) -> None:
         if status == STATUS_FINISHED:
             print(" done")
             return
-        if status in (STATUS_ERROR, STATUS_UPLOAD_FAILED):
+        if status == STATUS_UPLOAD_FAILED:
             print()
-            sys.exit(f"Encoding failed with status {status}")
+            sys.exit("The upload failed on Bunny Stream's side. Run the script again to send the file again.")
+        if status == STATUS_ERROR:
+            print()
+            sys.exit("Bunny Stream could not encode the video")
         print(".", end="", flush=True)
         time.sleep(5)
 

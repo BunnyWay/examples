@@ -97,7 +97,10 @@ final class VideoUploader: ObservableObject {
                     return
                 }
                 if video.hasFailed {
-                    phase = .failed("Bunny Stream couldn't encode this video")
+                    // Status 6 means storing the uploaded file failed, so it needs sending again.
+                    phase = .failed(video.status == 6
+                        ? "The upload failed on Bunny Stream's side. Please upload the file again."
+                        : "Bunny Stream couldn't encode this video")
                     return
                 }
                 phase = .encoding(video.encodeProgress)

@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { hasFailed, VideoStatusCode, type VideoStatus } from "@/lib/video-status";
 
+const UPLOAD_FAILED = "The upload failed on Bunny Stream's side. Please upload the file again.";
+
 export function UploadedVideo({ videoId, title }: { videoId: string; title: string }) {
   const [video, setVideo] = useState<VideoStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -45,6 +47,8 @@ export function UploadedVideo({ videoId, title }: { videoId: string; title: stri
 
   if (error) return <p className="error">{error}</p>;
   if (!video) return <p>Checking the video…</p>;
+  // Status 6 means storing the uploaded file failed, so it needs sending again.
+  if (video.status === VideoStatusCode.UploadFailed) return <p className="error">{UPLOAD_FAILED}</p>;
   if (hasFailed(video.status)) return <p className="error">Bunny Stream could not encode {title}.</p>;
   if (video.status !== VideoStatusCode.Finished) return <p>Encoding {title}… {video.encodeProgress}%</p>;
 

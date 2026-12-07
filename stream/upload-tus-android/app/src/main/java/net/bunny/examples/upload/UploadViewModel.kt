@@ -107,7 +107,11 @@ class UploadViewModel(application: Application) : AndroidViewModel(application) 
                     return
                 }
                 video.hasFailed -> {
-                    _state.value = UploadState.Failed("Bunny Stream couldn't encode this video")
+                    // Status 6 means storing the uploaded file failed, so it needs sending again.
+                    _state.value = UploadState.Failed(
+                        if (video.status == 6) "The upload failed on Bunny Stream's side. Please upload the file again."
+                        else "Bunny Stream couldn't encode this video",
+                    )
                     return
                 }
                 else -> _state.value = UploadState.Encoding(video.encodeProgress)

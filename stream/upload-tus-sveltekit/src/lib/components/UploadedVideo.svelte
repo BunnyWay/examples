@@ -47,6 +47,9 @@
 	<p class="error">{error}</p>
 {:else if !video}
 	<p>Checking the video…</p>
+{:else if video.status === VideoStatusCode.UploadFailed}
+	<!-- Status 6 means storing the uploaded file failed, so it needs sending again. -->
+	<p class="error">The upload failed on Bunny Stream's side. Please upload the file again.</p>
 {:else if hasFailed(video.status)}
 	<p class="error">Bunny Stream could not encode {title}.</p>
 {:else if video.status !== VideoStatusCode.Finished}

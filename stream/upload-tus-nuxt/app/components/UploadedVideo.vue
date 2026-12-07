@@ -43,6 +43,8 @@ onBeforeUnmount(() => {
 <template>
   <p v-if="error" class="error">{{ error }}</p>
   <p v-else-if="!video">Checking the video…</p>
+  <!-- Status 6 means storing the uploaded file failed, so it needs sending again. -->
+  <p v-else-if="video.status === VideoStatusCode.UploadFailed" class="error">The upload failed on Bunny Stream's side. Please upload the file again.</p>
   <p v-else-if="hasFailed(video.status)" class="error">Bunny Stream could not encode {{ title }}.</p>
   <p v-else-if="video.status !== VideoStatusCode.Finished">Encoding {{ title }}… {{ video.encodeProgress }}%</p>
   <iframe

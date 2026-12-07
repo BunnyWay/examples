@@ -50,7 +50,10 @@ export class UploadedVideo {
   }
 
   #render({ status, encodeProgress, embedUrl }) {
-    if (hasFailed(status)) {
+    if (status === VideoStatusCode.UploadFailed) {
+      // Storing the uploaded file failed, so it needs sending again.
+      this.#show(element("p", { class: "error" }, "The upload failed on Bunny Stream's side. Please upload the file again."));
+    } else if (hasFailed(status)) {
       this.#show(element("p", { class: "error" }, `Bunny Stream could not encode ${this.#title}.`));
     } else if (status !== VideoStatusCode.Finished) {
       this.#show(element("p", {}, `Encoding ${this.#title}… ${encodeProgress}%`));

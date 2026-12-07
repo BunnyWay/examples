@@ -24,7 +24,7 @@ async function postToSlack(text: string) {
 async function handle(event: StreamEvent): Promise<Response> {
   if (event.Status !== 11 && event.Status !== 33) return new Response("Ignored");
 
-  const feature = event.Status === 11 ? "Captions" : (event.Reason ?? "Smart generation");
+  const feature = event.Status === 11 ? "Captions" : (event.Reason ?? "Smart feature");
 
   // TODO: mark the feature as missing on the video in your database,
   //       so your watch page can hide the captions or chapters UI.
