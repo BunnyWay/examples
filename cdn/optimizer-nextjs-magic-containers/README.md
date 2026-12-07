@@ -40,6 +40,8 @@ curl -sI -H 'Accept: image/webp' 'https://mc-xxx.bunny.run/images/hero.png?width
 
 The loader keeps any params already on `src`, so `src="/images/optimizer.png?aspect_ratio=1:1"` gets Optimizer's square crop on top of Next's responsive widths. Next 16 only accepts quality 75 by default, so list any other values in `images.qualities`.
 
+The loader leaves images on other hosts and SVGs as they are. [`next.config.ts`](next.config.ts) sets `unoptimized` in development, so `bun dev` serves your original images, because Optimizer can't reach your machine.
+
 ## Other setups
 
 - [`optimizer-nextjs-standalone`](../optimizer-nextjs-standalone): Next.js on any host, behind a pull zone

@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Image, Picture } from "astro:assets";
 import Layout from "../Layout.astro";
 import optimizer from "../assets/optimizer.png";
 ---
@@ -25,5 +25,23 @@ import optimizer from "../assets/optimizer.png";
     Optimizer the same way.
   </p>
   <Image src={optimizer} alt="Bunny Optimizer illustration" layout="constrained" quality={50} />
+
+  <h2>Crops and formats</h2>
+  <p>
+    With a <code>width</code> and a <code>height</code>, Optimizer crops to their aspect ratio from
+    the edge <code>position</code> names. <code>&lt;Picture&gt;</code> asks for each format in
+    <code>formats</code>.
+  </p>
+  <div class="grid">
+    <Image src={optimizer} alt="Bunny Optimizer illustration cropped to a square" width={520} height={520} />
+    <Picture
+      src={optimizer}
+      alt="Bunny Optimizer illustration cropped from the left"
+      width={520}
+      height={520}
+      position="left"
+      formats={["avif", "webp"]}
+    />
+  </div>
 
 </Layout>

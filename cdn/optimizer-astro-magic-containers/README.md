@@ -36,7 +36,15 @@ curl -sI -H 'Accept: image/webp' 'https://mc-xxx.bunny.run/images/hero.png?width
 
 ## How the image service works
 
-[`src/bunny-image-service.ts`](src/bunny-image-service.ts) spreads Astro's `baseService`, so Astro still works out the `srcset` widths, and only `getURL` changes. It adds `?width=` and `?quality=` to each image on your own zone, and leaves images on other hosts alone, since Optimizer can't reach them.
+[`src/bunny-image-service.ts`](src/bunny-image-service.ts) spreads Astro's `baseService`, so Astro still works out the `srcset` widths, and only `getURL` changes.
+
+For each image on your own zone, it adds:
+
+- `?width=` for each `srcset` width, and `?quality=`. Quality is 75 unless the image sets its own, or a preset like `"high"`.
+- `?aspect_ratio=` when the image has a `width` and a `height`, so Optimizer crops it to that shape. `position="left"` or `"top right"` adds `?crop_gravity=` to crop from that edge, and `fit="contain"` keeps the whole image.
+- `?format=` when the image names a format, and for each format in `<Picture formats>`. Otherwise Optimizer serves each browser the best format it accepts.
+
+Images on other hosts are left alone, since Optimizer can't reach them, and so are SVGs. `bun dev` serves your original images, because Optimizer can't reach your machine either.
 
 Images in `src/assets` get a hashed `/_astro` URL that the Node adapter serves with a one-year `immutable` header. Images in `public` are served with `max-age=0`, so the pull zone revalidates them with the container on every cache miss.
 
