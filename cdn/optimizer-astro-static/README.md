@@ -25,7 +25,7 @@ bunny sites deploy --build
 
 ## How the image service works
 
-[`src/bunny-image-service.ts`](src/bunny-image-service.ts) spreads Astro's `baseService`, so Astro still works out the `srcset` widths, and only `getURL` changes. The build copies each image once, and every width in the `srcset` is an Optimizer URL such as `/_astro/optimizer.-7Tugyih.png?width=640&quality=50`.
+[`src/bunny-image-service.ts`](src/bunny-image-service.ts) spreads Astro's `baseService`, so Astro still works out the `srcset` widths, and only `getURL` changes. The build copies each image once, and every width in the `srcset` is an Optimizer URL such as `/_astro/landscape.Cb0OMae8.jpg?width=640&quality=50`.
 
 For each image on your own zone, it adds:
 
@@ -39,7 +39,7 @@ Images on other hosts are left alone, since Optimizer can't reach them, and so a
 
 ```bash
 # Expect image/webp
-curl -sI -H 'Accept: image/webp' 'https://my-site.b-cdn.net/images/hero.png?width=640&quality=75' | grep -i content-type
+curl -sI -H 'Accept: image/webp' 'https://my-site.b-cdn.net/images/landscape.jpg?width=640&quality=75' | grep -i content-type
 ```
 
 ## Other setups

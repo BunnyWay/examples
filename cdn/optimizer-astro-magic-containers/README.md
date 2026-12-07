@@ -27,11 +27,11 @@ Endpoint pull zones have Smart Cache on, which keeps HTML out of the edge cache,
 
 ## Check it works
 
-Image `srcset` URLs stay relative, like `/images/hero.png?width=640&quality=75`.
+Image `srcset` URLs stay relative, like `/images/landscape.jpg?width=640&quality=75`.
 
 ```bash
 # Expect image/webp
-curl -sI -H 'Accept: image/webp' 'https://mc-xxx.bunny.run/images/hero.png?width=640&quality=75' | grep -i content-type
+curl -sI -H 'Accept: image/webp' 'https://mc-xxx.bunny.run/images/landscape.jpg?width=640&quality=75' | grep -i content-type
 ```
 
 ## How the image service works

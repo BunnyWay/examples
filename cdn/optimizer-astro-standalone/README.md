@@ -46,7 +46,7 @@ Run `bun run build`, deploy `dist`, and start it with `bun start`, which runs `n
 
 ```bash
 # Expect image/webp
-curl -sI -H 'Accept: image/webp' 'https://myapp.b-cdn.net/images/hero.png?width=640&quality=75' | grep -i content-type
+curl -sI -H 'Accept: image/webp' 'https://myapp.b-cdn.net/images/landscape.jpg?width=640&quality=75' | grep -i content-type
 ```
 
 In the assets-only setup, the image `srcset` URLs start with your `b-cdn.net` hostname.

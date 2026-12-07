@@ -15,10 +15,10 @@ export default function Home() {
         <code>?width=</code>.
       </p>
       <Image
-        src="/images/hero.png"
-        alt="A bunny watching a machine turn HTML into Markdown"
-        width={1737}
-        height={893}
+        src="/images/landscape.jpg"
+        alt="A desk by a window, with a bunny on the computer screen"
+        width={1568}
+        height={822}
         sizes="(min-width: 51rem) 48rem, calc(100vw - 3rem)"
         preload
       />
@@ -30,15 +30,15 @@ export default function Home() {
       </p>
       <div className="grid">
         <Image
-          src="/images/optimizer.png?aspect_ratio=1:1"
-          alt="Bunny Optimizer illustration cropped to a square"
+          src="/images/landscape.jpg?aspect_ratio=1:1"
+          alt="A desk by a window, with a bunny on the computer screen, cropped to a square"
           width={520}
           height={520}
           sizes="(min-width: 51rem) 23.5rem, calc(50vw - 2rem)"
         />
         <Image
-          src="/images/optimizer.png?aspect_ratio=1:1"
-          alt="Bunny Optimizer illustration cropped to a square at quality 50"
+          src="/images/landscape.jpg?aspect_ratio=1:1"
+          alt="A desk by a window, with a bunny on the computer screen, cropped to a square at quality 50"
           width={520}
           height={520}
           sizes="(min-width: 51rem) 23.5rem, calc(50vw - 2rem)"
