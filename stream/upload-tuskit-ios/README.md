@@ -29,7 +29,7 @@ The simulator reaches the server at `localhost`. On a real iPhone, change `Uploa
 2. TUSKit uploads the file in 2 MB chunks, sending the four signed headers as `customHeaders` and the `filetype` and `title` as `context`, which TUSKit puts in `Upload-Metadata`.
 3. When the upload finishes, the app polls the video's status and shows Bunny Player once encoding is done.
 
-TUSKit keeps each upload, with its headers, on disk. If the app is closed partway, the next launch calls `start()` to carry on from the last offset Bunny Stream acknowledged, and `retry(id:)` for uploads that failed. The stored signature lasts 24 hours, so an upload that sits unfinished for longer needs to start again in a new video.
+TUSKit keeps each upload, with its headers, on disk. If the app is closed partway, the next launch calls `start()` to carry on from the last offset Bunny Stream acknowledged, and `retry(id:)` for uploads that failed. The stored signature lasts 24 hours, so an upload that sits unfinished for longer needs to start again as a new upload.
 
 ## Where the code lives
 

@@ -53,8 +53,9 @@ class UploadViewModel(application: Application) : AndroidViewModel(application) 
         val title = upload.metadata["filename"] ?: "Video"
         val fingerprint = upload.fingerprint
 
-        // A stored upload URL belongs to one video. Ask the server to re-sign that video, and only
-        // resume if it did. Otherwise the server made a new video, so start a new upload for it.
+        // Only resume a stored upload URL with the video it was started for. Ask the server to
+        // re-sign that video, and only resume if it did. Otherwise the server made a new video,
+        // so start a new upload for it.
         val storedVideoId = videoIds.getString(fingerprint, null)
         val credentials = SigningServer.credentials(title, storedVideoId)
         if (credentials.videoId != storedVideoId) {

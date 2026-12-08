@@ -20,7 +20,7 @@ uv run --env-file .env upload.py path/to/video.mp4 --title "Launch keynote" --wa
 2. tuspy sends the file in 5 MB chunks. When a chunk fails, it waits 10 seconds, asks Bunny Stream for the current offset, and tries again, up to 5 times.
 3. tuspy saves the upload URL in `.tus-upload-urls.json`, and the script saves the video ID in `.video-ids.json`.
 
-If the script is stopped partway, run the same command again. The script checks that the saved video is still waiting for its file, signs that same video again, and tuspy carries on from the last offset Bunny Stream acknowledged. A new video would stay empty, because the saved upload URL belongs to the first one.
+If the script is stopped partway, run the same command again. The script checks that the saved video is still waiting for its file, signs that same video again, and tuspy carries on from the last offset Bunny Stream acknowledged. Signing a different video would leave the file in one video and the other empty. If the saved upload has expired, the next run starts a new upload into the same video.
 
 ## Where the code lives
 

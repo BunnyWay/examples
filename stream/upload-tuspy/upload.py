@@ -93,8 +93,8 @@ def upload(path: Path, title: str, chunk_size: int) -> str:
     url_storage = FileStorage(UPLOAD_URLS_FILE)
     video_ids = load_video_ids()
 
-    # A stored upload URL belongs to one video. Only resume it if that video is still
-    # waiting for its file, and sign that same video again.
+    # Only resume a stored upload URL with the video it was started for, and only while
+    # that video is still waiting for its file. Sign that same video again.
     video_id = video_ids.get(fingerprint)
     if video_id and video_status(video_id) == STATUS_CREATED:
         print(f"Resuming upload into video {video_id}")
@@ -121,11 +121,10 @@ def upload(path: Path, title: str, chunk_size: int) -> str:
         )
     except TusCommunicationError:
         # The stored upload expired (about 48 hours idle, or past its signature's expiry).
-        # Start over in a new video on the next run.
+        # Drop the upload URL but keep the video ID, so the next run starts a new upload
+        # into the same video if it's still waiting for its file.
         url_storage.remove_item(fingerprint)
-        video_ids.pop(fingerprint, None)
-        save_video_ids(video_ids)
-        sys.exit("The stored upload has expired. Run the command again to start a fresh upload.")
+        sys.exit("The stored upload has expired. Run the command again to start a new upload.")
 
     if uploader.offset:
         print(f"Bunny Stream already has {uploader.offset:,} of {uploader.get_file_size():,} bytes")
