@@ -9,7 +9,10 @@ export function mountUploadedVideo(root, { videoId, title }) {
   const show = (node) => root.replaceChildren(node);
 
   function render(video) {
-    if (hasFailed(video.status)) {
+    if (video.status === VideoStatusCode.UploadFailed) {
+      // Storing the uploaded file failed, so it needs sending again.
+      show(element("p", { className: "error" }, "The upload failed on Bunny Stream's side. Please upload the file again."));
+    } else if (hasFailed(video.status)) {
       show(element("p", { className: "error" }, `Bunny Stream could not encode ${title}.`));
     } else if (video.status !== VideoStatusCode.Finished) {
       show(element("p", {}, `Encoding ${title}… ${video.encodeProgress}%`));
@@ -34,8 +37,11 @@ export function mountUploadedVideo(root, { videoId, title }) {
       response = await fetch(`/api/videos/${videoId}`);
       body = await response.json();
     } catch {
-      // A dropped connection or a non-JSON error page.
-      if (active) show(element("p", { className: "error" }, "Could not reach the server to check the video"));
+      // A dropped connection or a non-JSON error page. Keep trying until it comes back.
+      if (active) {
+        show(element("p", { className: "error" }, "Lost the connection to the server. Retrying…"));
+        timer = setTimeout(poll, 5000);
+      }
       return;
     }
     if (!active) return;
