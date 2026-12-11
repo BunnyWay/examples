@@ -60,21 +60,23 @@ The network tab should show no requests to `/_next/image`. In the assets-only se
 curl -sI https://myapp.b-cdn.net/_next/static/chunks/<some-chunk>.js | grep -i cdn-cache
 
 # Expect image/webp
-curl -sI -H 'Accept: image/webp' 'https://myapp.b-cdn.net/images/hero.png?width=640&quality=75' | grep -i content-type
+curl -sI -H 'Accept: image/webp' 'https://myapp.b-cdn.net/images/landscape.jpg?width=640&quality=75' | grep -i content-type
 ```
 
 ## How the loader works
 
 [`lib/bunny-loader.ts`](lib/bunny-loader.ts) turns each `next/image` width into an Optimizer URL. The file starts with `"use client"` because the App Router serialises the loader to the browser.
 
-The loader keeps any params already on `src`, so `src="/images/optimizer.png?aspect_ratio=1:1"` gets Optimizer's square crop on top of Next's responsive widths.
+The loader keeps any params already on `src`, so `src="/images/landscape.jpg?aspect_ratio=1:1"` gets Optimizer's square crop on top of Next's responsive widths.
+
+The loader leaves images on other hosts and SVGs as they are. [`next.config.ts`](next.config.ts) sets `unoptimized` in development, so `bun dev` serves your original images, because Optimizer can't reach your machine.
 
 Optimizer never enlarges an image past its original size, so `srcset` widths beyond the source return the original. Optimizer defaults to quality 85, and the loader sends Next's 75 unless a component sets its own. Next 16 only accepts quality 75 by default, so list any other values in `images.qualities`.
 
 ## Before you ship
 
-- A file in `public/images` keeps its URL when you replace it, and the pull zone serves the old copy for up to a day. Purge the pull zone after a change, or import the image with `import optimizer from "@/public/images/optimizer.png"`. Imported images get a hashed `/_next/static/media` URL that changes with the file and caches for a year.
-- Only local images go through Optimizer. A remote `src` like `https://example.com/photo.jpg` comes back with `?width=` added, which most hosts ignore, so every width downloads the full file. Put remote images behind their own pull zone.
+- A file in `public/images` keeps its URL when you replace it, and the pull zone serves the old copy for up to a day. Purge the pull zone after a change, or import the image with `import landscape from "@/public/images/landscape.jpg"`. Imported images get a hashed `/_next/static/media` URL that changes with the file and caches for a year.
+- Only images on your own zone go through Optimizer. The loader leaves a remote `src` like `https://example.com/photo.jpg` as it is, so the browser downloads the full file at every size. Put remote images behind a pull zone, or serve them from your own site.
 - Optimizer caps images requested without `?width=` at 1600px on desktop and 800px on mobile. `next/image` always sends a width, so the cap only applies to images you link to directly.
 - A deploy removes the previous build's chunks from your server. A tab still running the old build can only fetch them from edges that cached them already, so it may need a reload.
 

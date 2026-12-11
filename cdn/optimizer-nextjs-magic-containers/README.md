@@ -27,18 +27,20 @@ Endpoint pull zones have Smart Cache on, which keeps HTML out of the edge cache,
 
 ## Check it works
 
-Image `srcset` URLs stay relative, like `/images/hero.png?width=640&quality=75`, and the network tab shows no requests to `/_next/image`.
+Image `srcset` URLs stay relative, like `/images/landscape.jpg?width=640&quality=75`, and the network tab shows no requests to `/_next/image`.
 
 ```bash
 # Expect image/webp
-curl -sI -H 'Accept: image/webp' 'https://mc-xxx.bunny.run/images/hero.png?width=640&quality=75' | grep -i content-type
+curl -sI -H 'Accept: image/webp' 'https://mc-xxx.bunny.run/images/landscape.jpg?width=640&quality=75' | grep -i content-type
 ```
 
 ## How the loader works
 
 [`lib/bunny-loader.ts`](lib/bunny-loader.ts) turns each `next/image` width into an Optimizer URL. The file starts with `"use client"` because the App Router serialises the loader to the browser. This app leaves `NEXT_PUBLIC_CDN_URL` unset, so the loader returns relative URLs that go through the endpoint.
 
-The loader keeps any params already on `src`, so `src="/images/optimizer.png?aspect_ratio=1:1"` gets Optimizer's square crop on top of Next's responsive widths. Next 16 only accepts quality 75 by default, so list any other values in `images.qualities`.
+The loader keeps any params already on `src`, so `src="/images/landscape.jpg?aspect_ratio=1:1"` gets Optimizer's square crop on top of Next's responsive widths. Next 16 only accepts quality 75 by default, so list any other values in `images.qualities`.
+
+The loader leaves images on other hosts and SVGs as they are. [`next.config.ts`](next.config.ts) sets `unoptimized` in development, so `bun dev` serves your original images, because Optimizer can't reach your machine.
 
 ## Other setups
 

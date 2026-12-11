@@ -25,7 +25,7 @@ bunny sites deploy --build
 
 ## What the config does
 
-[`next.config.ts`](next.config.ts) sets `output: "export"`. Next's default image loader needs a running server, so the export fails until you set a custom loader.
+[`next.config.ts`](next.config.ts) sets `output: "export"`. Next's default image loader needs a running server, so the export fails until you set a custom loader. The loader leaves images on other hosts and SVGs as they are. [`next.config.ts`](next.config.ts) sets `unoptimized` in development, so `bun dev` serves your original images, because Optimizer can't reach your machine.
 
 `trailingSlash: true` writes each page as `about/index.html`, which Bunny Storage serves for `/about/`. Next writes `about.html` without it, and `/about` returns a 404.
 
@@ -33,11 +33,11 @@ Next also writes `404.html`, and `bunny sites` serves it as the not-found page.
 
 ## Check it works
 
-Image `srcset` URLs stay relative, like `/images/hero.png?width=640&quality=75`, and every one should come back as WebP.
+Image `srcset` URLs stay relative, like `/images/landscape.jpg?width=640&quality=75`, and every one should come back as WebP.
 
 ```bash
 # Expect image/webp
-curl -sI -H 'Accept: image/webp' 'https://my-site.b-cdn.net/images/hero.png?width=640&quality=75' | grep -i content-type
+curl -sI -H 'Accept: image/webp' 'https://my-site.b-cdn.net/images/landscape.jpg?width=640&quality=75' | grep -i content-type
 ```
 
 ## Other setups

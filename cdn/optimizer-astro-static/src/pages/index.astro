@@ -1,7 +1,7 @@
 ---
-import { Image } from "astro:assets";
+import { Image, Picture } from "astro:assets";
 import Layout from "../Layout.astro";
-import optimizer from "../assets/optimizer.png";
+import landscape from "../assets/landscape.jpg";
 ---
 
 <Layout title="Astro on bunny.net CDN and Optimizer">
@@ -11,10 +11,10 @@ import optimizer from "../assets/optimizer.png";
   <h2>Responsive widths</h2>
   <p>Astro builds a <code>srcset</code>, and Optimizer resizes the image for each <code>?width=</code>.</p>
   <Image
-    src="/images/hero.png"
-    alt="A bunny watching a machine turn HTML into Markdown"
-    width={1737}
-    height={893}
+    src="/images/landscape.jpg"
+    alt="A desk by a window, with a bunny on the computer screen"
+    width={1568}
+    height={822}
     layout="constrained"
     loading="eager"
   />
@@ -24,6 +24,24 @@ import optimizer from "../assets/optimizer.png";
     An image in <code>src/assets</code> gets a hashed <code>/_astro</code> URL, and goes through
     Optimizer the same way.
   </p>
-  <Image src={optimizer} alt="Bunny Optimizer illustration" layout="constrained" quality={50} />
+  <Image src={landscape} alt="A desk by a window, with a bunny on the computer screen" layout="constrained" quality={50} />
+
+  <h2>Crops and formats</h2>
+  <p>
+    With a <code>width</code> and a <code>height</code>, Optimizer crops to their aspect ratio from
+    the edge <code>position</code> names. <code>&lt;Picture&gt;</code> asks for each format in
+    <code>formats</code>.
+  </p>
+  <div class="grid">
+    <Image src={landscape} alt="A desk by a window, with a bunny on the computer screen, cropped to a square" width={520} height={520} />
+    <Picture
+      src={landscape}
+      alt="A desk by a window, with a bunny on the computer screen, cropped from the left"
+      width={520}
+      height={520}
+      position="left"
+      formats={["avif", "webp"]}
+    />
+  </div>
 
 </Layout>
