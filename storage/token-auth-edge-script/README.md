@@ -21,7 +21,7 @@ npm run deploy
 
 ## How it works
 
-[`src/sign.ts`](src/sign.ts) builds the token from the key, the file path, and an expiry timestamp, using the [basic token authentication](https://docs.bunny.net/cdn/security/token-authentication/basic) formula. [`src/main.ts`](src/main.ts) signs the requested path and redirects to it.
+[`src/sign.ts`](src/sign.ts) builds the token from the key, the file path, and an expiry timestamp, using the [advanced token authentication](https://docs.bunny.net/cdn/security/token-authentication/advanced) formula (HMAC-SHA256). [`src/main.ts`](src/main.ts) signs the requested path and redirects to it.
 
 The script signs every path it's asked for. Add your own session check where the comment in [`src/main.ts`](src/main.ts) marks the spot before you deploy.
 
