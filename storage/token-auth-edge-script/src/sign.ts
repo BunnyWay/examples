@@ -1,22 +1,24 @@
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
 
-// Basic token authentication: Base64(MD5(key + path + expires)), made URL safe.
-// https://docs.bunny.net/cdn/security/token-authentication/basic
+// Advanced token authentication: "HS256-" + Base64(HMAC-SHA256(key, path + expires)), made URL safe.
+// https://docs.bunny.net/cdn/security/token-authentication/advanced
 export function signUrl(
   baseUrl: string,
   key: string,
   path: string,
   expires: number,
 ): string {
-  const token = createHash("md5")
-    .update(key + path + expires)
+  const url = new URL(path, baseUrl);
+
+  // Sign the URL-encoded path, which is what the CDN checks against.
+  const hash = createHmac("sha256", key)
+    .update(url.pathname + expires)
     .digest("base64")
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=/g, "");
 
-  const url = new URL(path, baseUrl);
-  url.searchParams.set("token", token);
+  url.searchParams.set("token", `HS256-${hash}`);
   url.searchParams.set("expires", String(expires));
 
   return url.href;
