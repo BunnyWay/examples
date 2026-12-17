@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.DS_Store
+
+# upload state from previous runs
+.tus-upload-urls.json
+.video-ids.json
+
+# env files
+.env*
+!.env.example

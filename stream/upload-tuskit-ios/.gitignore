@@ -1,0 +1,10 @@
+# Xcode
+xcuserdata/
+DerivedData/
+build/
+*.xcworkspace/xcshareddata/swiftpm/configuration/
+.DS_Store
+
+# env files
+.env*
+!.env.example

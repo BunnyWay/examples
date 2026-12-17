@@ -67,8 +67,8 @@ async function start(file: File) {
     },
   });
 
-  // The stored upload URL belongs to one video. Only resume when the server
-  // re-signed that same video, otherwise start over in the new one.
+  // Only resume the stored upload URL with the video it was started for. If the
+  // server signed a different video, start over in that one.
   const previous = await upload.findPreviousUploads();
   if (credentials.videoId === savedVideoId && previous[0]) {
     upload.resumeFromPreviousUpload(previous[0]);

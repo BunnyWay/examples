@@ -38,6 +38,14 @@ The browser uploads video straight to Bunny Stream over [TUS](https://docs.bunny
 | [`upload-tus-django`](upload-tus-django) | Django with tus-js-client |
 | [`upload-uppy-react`](upload-uppy-react) | Uppy Dashboard with React and Bun |
 
+The same signed TUS upload also works outside the browser. The apps come with a small Node.js server that signs each upload, and the Python script signs its own.
+
+| Example | Stack |
+| --- | --- |
+| [`upload-tuskit-ios`](upload-tuskit-ios) | SwiftUI with TUSKit |
+| [`upload-tus-android`](upload-tus-android) | Kotlin and Jetpack Compose with tus-java-client |
+| [`upload-tuspy`](upload-tuspy) | Python script with tuspy |
+
 ## Token authentication
 
 With [token authentication](https://docs.bunny.net/stream/token-authentication) turned on, the player only loads embed URLs signed with your library's token authentication key. These apps sign the URL on the server, so the key never reaches the browser. They need a library ID, video ID, and key in `.env`.

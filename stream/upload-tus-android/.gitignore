@@ -1,0 +1,13 @@
+# Gradle and Android Studio
+.gradle/
+build/
+.kotlin/
+.idea/
+local.properties
+*.iml
+captures/
+.DS_Store
+
+# env files
+.env*
+!.env.example

@@ -80,8 +80,8 @@ export function mountVideoUploader(root) {
       },
     });
 
-    // The stored upload URL belongs to one video. Only resume when the server
-    // re-signed that same video, otherwise start over in the new one.
+    // Only resume the stored upload URL with the video it was started for. If the
+    // server signed a different video, start over in that one.
     const previous = await next.findPreviousUploads();
     if (current !== attempt) return;
     if (credentials.videoId === savedVideoId && previous[0]) {

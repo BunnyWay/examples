@@ -17,8 +17,11 @@ async function poll() {
     response = await fetch(`/api/videos/${props.videoId}`);
     body = await response.json();
   } catch {
-    // A dropped connection or a non-JSON error page.
-    if (active) error.value = "Could not reach the server to check the video";
+    // A dropped connection or a non-JSON error page. Keep trying until it comes back.
+    if (active) {
+      error.value = "Lost the connection to the server. Retrying…";
+      timer = setTimeout(poll, 5000);
+    }
     return;
   }
   if (!active) return;
@@ -27,6 +30,7 @@ async function poll() {
     return;
   }
 
+  error.value = null;
   video.value = body;
   if (body.status !== VideoStatusCode.Finished && !hasFailed(body.status)) {
     timer = setTimeout(poll, 3000);
@@ -43,6 +47,8 @@ onBeforeUnmount(() => {
 <template>
   <p v-if="error" class="error">{{ error }}</p>
   <p v-else-if="!video">Checking the video…</p>
+  <!-- Status 6 means storing the uploaded file failed, so it needs sending again. -->
+  <p v-else-if="video.status === VideoStatusCode.UploadFailed" class="error">The upload failed on Bunny Stream's side. Please upload the file again.</p>
   <p v-else-if="hasFailed(video.status)" class="error">Bunny Stream could not encode {{ title }}.</p>
   <p v-else-if="video.status !== VideoStatusCode.Finished">Encoding {{ title }}… {{ video.encodeProgress }}%</p>
   <iframe
