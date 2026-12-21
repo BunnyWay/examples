@@ -131,13 +131,16 @@ were run with version 0.22 and checked against 0.25.
    `ADMIN_HOSTNAME`. Copy the URL and token from the output of step 1.
 
 3. Deploy from this folder. The CLI reads `bunny.jsonc`, builds the image from
-   the `Dockerfile`, pushes it to the bunny.net registry, and creates the app
+   the `Dockerfile`, asks which registry to push it to, and creates the app
    in one region. `--allow-split-volumes` is needed because every instance
    gets its own pair of volumes:
 
    ```bash
-   bunny apps deploy --allow-split-volumes --registry bunny
+   bunny apps deploy --allow-split-volumes
    ```
+
+   To skip the question, pass `--registry <registry-id>`.
+   `bunny apps registries` lists the registries on your account.
 
 4. Push the secrets. The instances restart with them; until then the admin
    port answers 503:

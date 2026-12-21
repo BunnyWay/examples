@@ -1,6 +1,6 @@
 // minicdn: the whole CDN as one Magic Containers app.
 // Every instance runs nginx, the edge agent and the admin UI/API.
-//   bunny apps deploy --allow-split-volumes --registry bunny
+//   bunny apps deploy --allow-split-volumes
 {
   "$schema": "./node_modules/@bunny.net/config/generated/schema.json",
   "version": "2026-05-11",
