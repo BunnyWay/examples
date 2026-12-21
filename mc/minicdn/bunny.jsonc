@@ -1,0 +1,58 @@
+// minicdn: the whole CDN as one Magic Containers app.
+// Every instance runs nginx, the edge agent and the admin UI/API.
+//   bunny apps deploy --allow-split-volumes --registry bunny
+{
+  "$schema": "./node_modules/@bunny.net/config/generated/schema.json",
+  "version": "2026-05-11",
+  "app": {
+    "name": "minicdn",
+    // One region to start with. Add the rest once it works:
+    //   bunny apps regions set AMS DE NY SG --allow-split-volumes
+    // Pick regions that support anycast (`bunny apps regions list`). An
+    // instance in a region without it would never receive traffic.
+    "regions": ["AMS"],
+    // One instance per region.
+    "scaling": { "min": 1, "max": 1 },
+    "containers": {
+      "minicdn": {
+        "dockerfile": "Dockerfile",
+        "context": ".",
+        "env": {
+          "POLL_INTERVAL": "5s",
+          // Keep this below the size of the cache volume.
+          "CACHE_MAX_SIZE": "8g"
+          // Secrets and per-deployment values are set with
+          // `bunny apps env`, not here: BUNNY_DATABASE_URL,
+          // BUNNY_DATABASE_AUTH_TOKEN, ADMIN_PASSWORD, API_TOKEN,
+          // ACME_EMAIL, EDGE_ANYCAST_IP, ADMIN_HOSTNAME.
+        },
+        "endpoints": [
+          {
+            // Everything is raw TCP on one anycast IP. No bunny CDN in
+            // front of anything: this container is the CDN.
+            //   80, 443  visitors, straight to nginx
+            //   8443     admin UI and API, which serve HTTPS themselves
+            "type": "anycast",
+            "name": "web",
+            "ports": [
+              { "public": 80, "container": 80 },
+              { "public": 443, "container": 443 },
+              { "public": 8443, "container": 8443 }
+            ]
+          }
+        ],
+        // Each instance gets its own pair of volumes (hence
+        // --allow-split-volumes): a cache is local to its region anyway.
+        "volumes": [
+          { "name": "conf", "mount": "/data/conf", "size": 1 },
+          { "name": "cache", "mount": "/data/cache", "size": 10 }
+        ],
+        // Readiness follows nginx, not the database: an edge must stay in
+        // rotation when the database is unreachable.
+        "probes": {
+          "readiness": { "type": "http", "path": "/healthz", "port": 9180 }
+        }
+      }
+    }
+  }
+}

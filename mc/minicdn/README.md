@@ -114,47 +114,47 @@ cache key).
 
 ## Deploy to bunny.net
 
-Everything happens in the [bunny.net dashboard](https://dash.bunny.net).
+The deploy uses the [bunny.net CLI](https://github.com/BunnyWay/cli). Its
+`bunny apps` commands are in public preview, so they may change. These steps
+were run with version 0.22 and checked against 0.25.
 
-1. Build the image for `linux/amd64`, the only architecture Magic Containers
-   runs, and push it to Docker Hub or GitHub Container Registry:
+1. Create the database and a token:
 
    ```bash
-   docker build --platform linux/amd64 -t ghcr.io/<you>/minicdn .
+   bunny db create --name minicdn --mode auto --token --no-link --template none
+   ```
+
+2. Put the secrets in a `.env.production` file in this folder (not `.env`,
+   which Docker Compose would read for the local stack; both are ignored by
+   git and Docker): `BUNNY_DATABASE_URL`, `BUNNY_DATABASE_AUTH_TOKEN`,
+   `ADMIN_PASSWORD`, and optionally `API_TOKEN`, `ACME_EMAIL` and
+   `ADMIN_HOSTNAME`. Copy the URL and token from the output of step 1.
+
+3. Deploy from this folder. The CLI reads `bunny.jsonc`, builds the image from
+   the `Dockerfile`, pushes it to the bunny.net registry, and creates the app
+   in one region. `--allow-split-volumes` is needed because every instance
+   gets its own pair of volumes:
+
+   ```bash
+   bunny apps deploy --allow-split-volumes --registry bunny
+   ```
+
+4. Push the secrets. The instances restart with them; until then the admin
+   port answers 503:
+
+   ```bash
+   bunny apps env push .env.production
+   ```
+
+5. Find the anycast IP and set it, so the UI can show it as the DNS target:
+
+   ```bash
+   bunny apps endpoints list
    ```
 
    ```bash
-   docker push ghcr.io/<you>/minicdn
+   bunny apps env set EDGE_ANYCAST_IP <ip>
    ```
-
-   A public image needs no setup. For a private one, add the registry under
-   **Magic Containers → Image Registries** first.
-
-2. Create the database. Click **Add** in the sidebar and select **Database**,
-   give it a name, keep **Automatic**, and click **Add Database**. Copy the
-   **Database URL** and the **Full-Access Token**. The token is shown only
-   once.
-
-3. Go to **Magic Containers**, click **+ Add App**, and search for your image.
-   Fill in the Deploy App page:
-
-   | Section | What to enter |
-   |---|---|
-   | Endpoints | **+ Anycast IP** three times: `80 → 80`, `443 → 443` and `8443 → 8443` |
-   | Persistent volumes | `/data/conf` and `/data/cache`. Keep the cache volume bigger than `CACHE_MAX_SIZE` (`8g` by default) |
-   | Environment variables | `BUNNY_DATABASE_URL`, `BUNNY_DATABASE_AUTH_TOKEN`, `ADMIN_PASSWORD`, and optionally `API_TOKEN`, `ACME_EMAIL` and `ADMIN_HOSTNAME` |
-   | Region | One to start with |
-
-   Then click **Deploy**.
-
-4. Turn on the readiness health check under **Container Settings → Edit →
-   Monitoring**: **Readiness**, **HTTP GET**, path `/healthz`, port `9180`. It
-   follows nginx, not the database, so an instance stays in rotation when the
-   database is unreachable.
-
-5. Find the anycast IP on the app's **Endpoints** page and add it as the
-   `EDGE_ANYCAST_IP` environment variable (**Container Settings → Edit →
-   Environment Variables**), so the UI can show it as the DNS target.
 
 6. Open `https://<anycast-ip>:8443` for the admin UI, create a zone, and
    point an A record for each of its hostnames at the anycast IP. To test
@@ -164,9 +164,24 @@ Everything happens in the [bunny.net dashboard](https://dash.bunny.net).
    curl -si -H 'Host: <hostname>' http://<anycast-ip>/ | grep -iE 'x-cache|x-edge'
    ```
 
-Add a region under **Regions and Scaling** to add a point of presence. Not
-every region supports anycast, and an instance in one that doesn't never
-receives traffic. minicdn was run with one replica per region.
+7. Add regions once it works. `regions set` takes the whole list, so include
+   the one you started with:
+
+   ```bash
+   bunny apps regions set AMS DE NY SG --allow-split-volumes
+   ```
+
+   `bunny apps regions list` shows which regions support anycast. An instance
+   in a region without it never receives traffic. To use all 37 that do:
+
+   ```bash
+   bunny apps regions set AMS ASB AT BO BR BU CA CO CZ DE DEN DK ES FR GA GR HK HR IL ISR IT JH JP LA MI MX NY PL SE SG SIL SYD TR TX UA UK WA --allow-split-volumes
+   ```
+
+`bunny.jsonc` describes a new app. On an app that already exists,
+`bunny apps deploy` only replaces the image. Regions, scaling, endpoints, and
+environment variables change through their own commands (`regions set`,
+`scale`, `endpoints`, `env`).
 
 ### The admin certificate
 
@@ -177,11 +192,15 @@ Out of the box the certificate is self-signed, so the browser warns. It is
 created once and kept in the database, which means every instance presents
 the same one and it survives deploys: you accept it once.
 
-To get a real certificate, point a hostname at the anycast IP and set the
-`ADMIN_HOSTNAME` environment variable to it. The same worker that gets
-certificates for zones then gets one for the admin hostname from Let's
-Encrypt, and the admin UI switches to it without a restart. A zone cannot use
-that hostname.
+To get a real certificate, point a hostname at the anycast IP and set it:
+
+```bash
+bunny apps env set ADMIN_HOSTNAME <hostname>
+```
+
+The same worker that gets certificates for zones then gets one for the admin
+hostname from Let's Encrypt, and the admin UI switches to it without a
+restart. A zone cannot use that hostname.
 
 ### What a deploy does
 
@@ -245,6 +264,7 @@ internal/acme      Let's Encrypt worker
 internal/edge      sync loop, nginx supervision, purge, stats, heartbeat
 internal/nginxconf nginx config renderer and cache key
 Dockerfile         nginx + the binary
+bunny.jsonc        the Magic Containers app
 ```
 
 ## What this does not do
