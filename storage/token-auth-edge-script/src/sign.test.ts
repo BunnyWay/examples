@@ -2,8 +2,8 @@ import { strictEqual } from "node:assert/strict";
 import { test } from "node:test";
 import { signUrl } from "./sign.ts";
 
-test("signs a path with the basic token formula", () => {
-  // Expected token computed independently from the documented formula.
+test("signs a path with the advanced token formula", () => {
+  // Expected token from the reference signer in BunnyWay/BunnyCDN.TokenAuthentication.
   strictEqual(
     signUrl(
       "https://private-files.b-cdn.net",
@@ -11,6 +11,6 @@ test("signs a path with the basic token formula", () => {
       "/invoices/inv-1042.pdf",
       1893456000,
     ),
-    "https://private-files.b-cdn.net/invoices/inv-1042.pdf?token=yfRjJNeFHPAtoKAFMjY8Gg&expires=1893456000",
+    "https://private-files.b-cdn.net/invoices/inv-1042.pdf?token=HS256-SKSWWy_hR5Ezi3rWGyWydICpJPrGCAZMgi3PhAQ7FCc&expires=1893456000",
   );
 });
