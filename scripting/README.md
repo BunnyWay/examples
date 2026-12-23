@@ -10,6 +10,16 @@ Standalone [Edge Scripts](https://docs.bunny.net/scripting) that run on bunny.ne
 | [`itty-router`](itty-router) | itty-router API |
 | [`express`](express) | Express app |
 | [`mcp-edge-scripts`](mcp-edge-scripts) | MCP server for managing Edge Scripts |
+| [`empty`](empty) | Empty script, standalone or middleware |
+| [`return-json`](return-json) | Returns JSON |
+| [`hono-pet-store`](hono-pet-store) | Hono pet store API |
+| [`wasm-application`](wasm-application) | WASM application |
+| [`database-script`](database-script) | CRUD API backed by Bunny Database |
+| [`simple-middleware`](simple-middleware) | Basic middleware |
+| [`feature-flag-middleware`](feature-flag-middleware) | Feature flag middleware |
+| [`user-agent-middleware`](user-agent-middleware) | User agent middleware |
+
+The last eight are the starting points for new Edge Scripts. Each has its own CI and deploy workflow under `.github/` and a README that says how to run it.
 
 ## Run locally
 
