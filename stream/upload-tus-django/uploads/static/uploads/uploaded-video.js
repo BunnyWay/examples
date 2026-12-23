@@ -22,8 +22,11 @@ export function mountUploadedVideo(container, { videoId, title }) {
       response = await fetch(`/api/videos/${encodeURIComponent(videoId)}`);
       body = await response.json();
     } catch {
-      // A dropped connection or a non-JSON error page.
-      if (active) show(h("p", { className: "error" }, "Could not reach the server to check the video"));
+      // A dropped connection or a non-JSON error page. Keep trying until it comes back.
+      if (active) {
+        show(h("p", { className: "error" }, "Lost the connection to the server. Retrying…"));
+        timer = setTimeout(poll, 5000);
+      }
       return;
     }
     if (!active) return;
@@ -32,7 +35,10 @@ export function mountUploadedVideo(container, { videoId, title }) {
       return;
     }
 
-    if (hasFailed(body.status)) {
+    if (body.status === VideoStatusCode.UploadFailed) {
+      // Storing the uploaded file failed, so it needs sending again.
+      show(h("p", { className: "error" }, "The upload failed on Bunny Stream's side. Please upload the file again."));
+    } else if (hasFailed(body.status)) {
       show(h("p", { className: "error" }, `Bunny Stream could not encode ${title}.`));
     } else if (body.status !== VideoStatusCode.Finished) {
       show(h("p", {}, `Encoding ${title}… ${body.encodeProgress}%`));

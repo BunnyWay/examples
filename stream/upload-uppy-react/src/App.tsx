@@ -36,8 +36,8 @@ function writeVideoId(fileId: string, videoId: string | null) {
   }
 }
 
-// Drops the TUS upload URLs stored for a file. A stored URL belongs to one
-// video, so it must not be resumed with another video's credentials.
+// Drops the TUS upload URLs stored for a file. A stored URL must only be
+// resumed with the video it was started for, never with another video's credentials.
 function forgetTusUploads(fileId: string) {
   try {
     const prefix = `tus::tus-${fileId}-${TUS_ENDPOINT}::`;

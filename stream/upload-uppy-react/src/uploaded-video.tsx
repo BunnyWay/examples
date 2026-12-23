@@ -3,7 +3,8 @@ import type { VideoStatus } from "./index";
 
 // Bunny Stream video statuses. 4 means every resolution has finished encoding.
 const FINISHED = 4;
-const FAILED = new Set([5, 6]);
+const UPLOAD_FAILED = 6;
+const FAILED = new Set([5, UPLOAD_FAILED]);
 
 export function UploadedVideo({ videoId, title }: { videoId: string; title: string }) {
   const [video, setVideo] = useState<VideoStatus | null>(null);
@@ -20,8 +21,11 @@ export function UploadedVideo({ videoId, title }: { videoId: string; title: stri
         response = await fetch(`/api/videos/${videoId}`);
         body = await response.json();
       } catch {
-        // A dropped connection or a non-JSON error page.
-        if (active) setError("Could not reach the server to check the video");
+        // A dropped connection or a non-JSON error page. Keep trying until it comes back.
+        if (active) {
+          setError("Lost the connection to the server. Retrying…");
+          timer = setTimeout(poll, 5000);
+        }
         return;
       }
       if (!active) return;
@@ -30,6 +34,7 @@ export function UploadedVideo({ videoId, title }: { videoId: string; title: stri
         return;
       }
 
+      setError(null);
       setVideo(body);
       if (body.status !== FINISHED && !FAILED.has(body.status)) {
         timer = setTimeout(poll, 3000);
@@ -48,7 +53,9 @@ export function UploadedVideo({ videoId, title }: { videoId: string; title: stri
     <article className="video">
       <h3>{title}</h3>
       {error ? <p className="error">{error}</p> : null}
-      {video && FAILED.has(video.status) ? <p className="error">Bunny Stream could not encode this video.</p> : null}
+      {/* Status 6 means storing the uploaded file failed, so it needs sending again. */}
+      {video?.status === UPLOAD_FAILED ? <p className="error">The upload failed on Bunny Stream's side. Please upload the file again.</p> : null}
+      {video?.status === 5 ? <p className="error">Bunny Stream could not encode this video.</p> : null}
       {video && video.status !== FINISHED && !FAILED.has(video.status) ? (
         <p>Encoding… {video.encodeProgress}%</p>
       ) : null}

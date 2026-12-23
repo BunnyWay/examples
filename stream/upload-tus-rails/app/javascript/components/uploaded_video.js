@@ -33,8 +33,11 @@ export class UploadedVideo {
       response = await fetch(`/api/videos/${this.#videoId}`);
       body = await response.json();
     } catch {
-      // A dropped connection or a non-JSON error page.
-      if (this.#active) this.#show(element("p", { class: "error" }, "Could not reach the server to check the video"));
+      // A dropped connection or a non-JSON error page. Keep trying until it comes back.
+      if (this.#active) {
+        this.#show(element("p", { class: "error" }, "Lost the connection to the server. Retrying…"));
+        this.#timer = setTimeout(() => this.#poll(), 5000);
+      }
       return;
     }
     if (!this.#active) return;
@@ -50,7 +53,10 @@ export class UploadedVideo {
   }
 
   #render({ status, encodeProgress, embedUrl }) {
-    if (hasFailed(status)) {
+    if (status === VideoStatusCode.UploadFailed) {
+      // Storing the uploaded file failed, so it needs sending again.
+      this.#show(element("p", { class: "error" }, "The upload failed on Bunny Stream's side. Please upload the file again."));
+    } else if (hasFailed(status)) {
       this.#show(element("p", { class: "error" }, `Bunny Stream could not encode ${this.#title}.`));
     } else if (status !== VideoStatusCode.Finished) {
       this.#show(element("p", {}, `Encoding ${this.#title}… ${encodeProgress}%`));
