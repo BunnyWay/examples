@@ -19,7 +19,7 @@ Standalone [Edge Scripts](https://docs.bunny.net/scripting) that run on bunny.ne
 | [`feature-flag-middleware`](feature-flag-middleware) | Feature flag middleware |
 | [`user-agent-middleware`](user-agent-middleware) | User agent middleware |
 
-The last eight are the starting points for new Edge Scripts. Each has its own CI and deploy workflow under `.github/`, uses Deno and `pnpm`, and has a README that says how to run it.
+The last eight are the starting points for new Edge Scripts. Each has its own CI and deploy workflow under `.github/` and a README that says how to run it.
 
 ## Run locally
 
